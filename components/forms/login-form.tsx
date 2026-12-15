@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
+import { useRouter } from "next/navigation";
+
 
 import { Button } from "@/components/ui/button"
 import {
@@ -27,7 +29,7 @@ import { Input } from "@/components/ui/input"
 import { signInUser } from "@/server/users"
 import { toast } from "sonner"
 import React from "react"
-import { Link, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
 
 // 1. Define validation schema
 const loginSchema = z.object({
@@ -45,6 +47,7 @@ export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false)
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -60,6 +63,7 @@ export function LoginForm({
       const response = await signInUser(data.email, data.password);
       if (response.success) {
         toast.success(response.message);
+        router.push("/dashboard"); // Redirect to dashboard on successful login
       } else {
         toast.error(response.message);
       }
