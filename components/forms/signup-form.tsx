@@ -64,7 +64,7 @@ export function SignUpForm({
   // 3. Handle submission
   async function onSubmit(data: SignUpFormValues) {
     try {
-      const response = await signUpUser(data.email, data.password, data.name);
+      const response = await signUpUser(data.name, data.email, data.password);
       if (response.success) {
         toast.success(response.message);
       } else {

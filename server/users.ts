@@ -26,7 +26,6 @@ export const signUpUser = async (name: string, email: string, password: string) 
                 email,
                 password,
             },
-            asResponse: true,
         });
         return { success: true, message: "Signed up successfully" };
     } catch (error) {
