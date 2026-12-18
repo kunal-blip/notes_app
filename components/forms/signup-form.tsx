@@ -28,6 +28,7 @@ import { signUpUser } from "@/server/users"
 import { toast } from "sonner"
 import React from "react"
 import { Link, Loader2 } from "lucide-react"
+import { authClient } from "@/lib/auth-client"
 
 // 1. Define validation schema
 const signupSchema = z.object({
@@ -64,9 +65,16 @@ export function SignUpForm({
   // 3. Handle submission
   async function onSubmit(data: SignUpFormValues) {
     try {
+      setIsLoading(true);
+              
+              if (data.password !== data.confirmPassword) {
+                  toast.error("Passwords do not match.");
+                  setIsLoading(false);
+                  return;
+              }
       const response = await signUpUser(data.name, data.email, data.password);
       if (response.success) {
-        toast.success(response.message);
+        toast.success("Please check your email for verification");
       } else {
         toast.error(response.message);
       }
@@ -76,6 +84,13 @@ export function SignUpForm({
       setIsLoading(false)
     }
   }
+
+  const signUp = async () => {
+      await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/dashboard",
+    });
+  };
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
@@ -200,7 +215,7 @@ export function SignUpForm({
                   {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Sign Up"}
                 </Button>
 
-                <Button variant="outline" type="button">
+                <Button variant="outline" type="button" onClick={signUp}>
                   Sign up with Google
                 </Button>
 

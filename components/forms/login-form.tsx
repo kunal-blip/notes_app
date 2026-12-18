@@ -30,6 +30,7 @@ import { signInUser } from "@/server/users"
 import { toast } from "sonner"
 import React from "react"
 import { Loader2 } from "lucide-react"
+import { authClient } from "@/lib/auth-client"
 
 // 1. Define validation schema
 const loginSchema = z.object({
@@ -55,11 +56,19 @@ export function LoginForm({
       email: "",
       password: "",
     },
-  })
+  });
+
+  const signIn = async () => {
+    await authClient.signIn.social({
+    provider: "google",
+    callbackURL: "/dashboard",
+  });
+};
 
   // 3. Handle submission
   async function onSubmit(data: LoginFormValues) {
     try {
+      
       const response = await signInUser(data.email, data.password);
       if (response.success) {
         toast.success(response.message);
@@ -122,7 +131,7 @@ export function LoginForm({
                       </FieldLabel>
 
                       <a
-                        href="#"
+                        href="/forget-password"
                         className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
                       >
                         Forgot your password?
@@ -150,7 +159,7 @@ export function LoginForm({
                   {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Login"}
                 </Button>
 
-                <Button variant="outline" type="button">
+                <Button variant="outline" type="button" onClick={signIn}>
                   Login with Google
                 </Button>
 
